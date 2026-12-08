@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>冬夜星穹 · 霜月星穹 | NOEL EDITION 2026</title>
+  <style>:root {
+  --bg-top: #070b18;
+  --bg-mid: #0a1428;
+  --bg-bot: #040711;
+  --accent: #74c6ff;
+  --accent-soft: rgba(116, 198, 255, 0.22);
+  --accent-glow: rgba(116, 198, 255, 0.55);
+  --panel-bg: rgba(10, 17, 34, 0.56);
+  --panel-border: rgba(180, 220, 255, 0.16);
+  --text-main: #eef6ff;
+  --text-dim: rgba(214, 232, 255, 0.68);
+  --text-faint: rgba(190, 215, 245, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 24%, #102042 0%, #081124 46%, #040710 100%);
+  color: var(--text-main);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+}
+
+#scene-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#scene-canvas:active {
+  cursor: grabbing;
+}
+
+.hud-header {
+  position: fixed;
+  top: 20px;
+  left: 24px;
+  right: 24px;
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.edition-tag {
+  font-size: 11px;
+  letter-spacing: 0.34em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.edition-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.main-title {
+  font-size: clamp(20px, 3vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: #f4f9ff;
+  text-shadow: 0 0 22px var(--accent-soft);
+}
+
+.sub-title {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+}
+
+.top-toolbar {
+  position: fixed;
+  top: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.tool-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(226, 240, 255, 0.8);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  position: relative;
+}
+
+.tool-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.tool-btn.active {
+  color: #ffffff;
+  background: var(--accent-soft);
+  border-color: rgba(160, 218, 255, 0.48);
+  box-shadow: 0 0 18px var(--accent-soft);
+}
+
+.tool-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(200, 226, 255, 0.14);
+  margin: 0 2px;
+}
+
+.merry-script {
+  position: fixed;
+  top: 170px;
+  left: clamp(18px, 6vw, 84px);
+  z-index: 12;
+  pointer-events: none;
+  font-family: "Snell Roundhand", "Brush Script MT", "Segoe Script", "Apple Chancery", Georgia, serif;
+  font-style: italic;
+  font-size: clamp(34px, 5vw, 56px);
+  line-height: 1.05;
+  color: rgba(240, 248, 255, 0.92);
+  text-shadow:
+    0 0 14px rgba(155, 215, 255, 0.65),
+    0 0 34px rgba(116, 198, 255, 0.35);
+  letter-spacing: 0.02em;
+  transition: opacity 0.45s ease;
+}
+
+.merry-script span {
+  display: block;
+}
+
+.merry-script span:last-child {
+  padding-left: 18px;
+}
+
+.control-dock {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 480px);
+  z-index: 25;
+  padding: 16px 18px 14px;
+  border-radius: 26px;
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.swatch::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  transition: all 0.22s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.12);
+}
+
+.swatch.active::after {
+  border-color: rgba(235, 245, 255, 0.65);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 0 16px var(--accent-soft);
+}
+
+.pill-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(200, 228, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-dim);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.pill-toggle .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-faint);
+  transition: all 0.25s ease;
+}
+
+.pill-toggle.active {
+  color: #ffffff;
+  border-color: rgba(145, 212, 255, 0.55);
+  background: var(--accent-soft);
+  box-shadow: 0 0 18px var(--accent-soft);
+}
+
+.pill-toggle.active .dot {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.mode-btn {
+  padding: 8px 4px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  white-space: nowrap;
+}
+
+.mode-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.mode-btn.active {
+  color: #ffffff;
+  border-color: rgba(165, 218, 255, 0.42);
+  background: rgba(130, 196, 255, 0.16);
+  box-shadow: 0 0 16px rgba(116, 198, 255, 0.2);
+}
+
+.action-row {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.action-btn {
+  min-width: 96px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  border: 1px solid rgba(190, 224, 255, 0.26);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  color: #eef7ff;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.action-btn:hover {
+  border-color: rgba(165, 218, 255, 0.65);
+  background: var(--accent-soft);
+  box-shadow: 0 0 20px var(--accent-soft);
+  transform: translateY(-1px);
+}
+
+.action-btn:active {
+  transform: scale(0.96);
+}
+
+.floating-panel {
+  position: fixed;
+  top: 162px;
+  right: 24px;
+  width: min(88vw, 290px);
+  z-index: 30;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba(9, 16, 33, 0.8);
+  border: 1px solid var(--panel-border);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.floating-panel.open {
+  display: flex;
+  animation: fadeSlideIn 0.24s ease;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: #f0f8ff;
+}
+
+.panel-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: #d6e8ff;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.slider-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.slider-item header {
+  display: flex;
+  justify-content: space-between;
+}
+
+.slider-item input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(3, 7, 18, 0.62);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  width: min(92vw, 380px);
+  padding: 22px;
+  border-radius: 24px;
+  background: rgba(12, 21, 42, 0.9);
+  border: 1px solid rgba(180, 220, 255, 0.24);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-card h3 {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: #f4f9ff;
+}
+
+.modal-card p {
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+
+.modal-input, .modal-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 220, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+}
+
+.modal-textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+
+.modal-input:focus, .modal-textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.photo-slot {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(180, 220, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-slot-del {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 23, 42, 0.82);
+  color: #ffffff;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+}
+
+.photo-slot-del:hover {
+  background: rgba(225, 65, 85, 0.92);
+}
+
+.photo-empty {
+  text-align: center;
+  padding: 18px 8px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  border: 1px dashed rgba(180, 220, 255, 0.2);
+  border-radius: 12px;
+}
+
+.toast {
+  position: fixed;
+  top: 164px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  z-index: 50;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(12, 24, 48, 0.85);
+  border: 1px solid rgba(165, 218, 255, 0.35);
+  color: #eef7ff;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+body.immersive .hud-header,
+body.immersive .control-dock,
+body.immersive .floating-panel {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(14px);
+}
+
+body.immersive .top-toolbar {
+  opacity: 0.22;
+}
+
+body.immersive .top-toolbar:hover {
+  opacity: 1;
+}
+
+.hint-caption {
+  position: fixed;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 15;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-faint);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 540px) {
+  .hud-header {
+    top: 14px;
+    left: 16px;
+    right: 16px;
+  }
+  .top-toolbar {
+    top: 94px;
+    gap: 3px;
+    padding: 5px 8px;
+  }
+  .tool-btn {
+    width: 35px;
+    height: 35px;
+  }
+  .merry-script {
+    top: 148px;
+    left: 18px;
+    font-size: 32px;
+  }
+  .control-dock {
+    bottom: 18px;
+    padding: 13px 14px 12px;
+  }
+}
+</style>
+</head>
+<body>
+  <canvas id="scene-canvas"></canvas>
+
+  <!-- 顶部标题 -->
+  <header class="hud-header">
+    <div class="edition-tag">
+      <span>NOEL · EDITION 2026</span>
+      <span class="edition-dot"></span>
+    </div>
+    <h1 class="main-title" id="theme-title">冬夜星穹 · 霜月星穹</h1>
+    <div class="sub-title" id="mode-subtitle">天体浑仪节律共振扩散</div>
+  </header>
+
+  <!-- 顶部 7 项胶囊工具栏 -->
+  <nav class="top-toolbar" aria-label="快捷工具">
+    <button class="tool-btn" id="tool-card" title="冬夜祝福贺卡">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-photo" title="上传照片挂上拍立得">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M21 15l-5-5-4 4-3-3-6 6"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-photo-del" title="删除已上传的照片">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/><path d="M10 11v6M14 11v6"/></svg>
+    </button>
+    <div class="tool-sep"></div>
+    <button class="tool-btn" id="tool-music" title="冬夜八音盒">
+      <svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
+    </button>
+    <button class="tool-btn active" id="tool-orbit" title="重置天体 3D 视角">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-tune" title="星穹微调面板">
+      <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-snap" title="保存高清截图">
+      <svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-eye" title="沉浸观赏模式">
+      <svg viewBox="0 0 24 24"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </nav>
+
+  <!-- 手写体 Merry Christmas -->
+  <div class="merry-script" aria-hidden="true">
+    <span>Merry</span>
+    <span>Christmas</span>
+  </div>
+
+  <!-- 参数微调抽屉 -->
+  <aside class="floating-panel" id="tuner-panel">
+    <div class="panel-head">
+      <span>星穹微调</span>
+      <button class="panel-close" id="tuner-close" aria-label="关闭">×</button>
+    </div>
+    <label class="slider-item">
+      <header><span>自转速率</span><span id="val-spin">0.42x</span></header>
+      <input type="range" id="range-spin" min="0" max="1.6" step="0.02" value="0.42" />
+    </label>
+    <label class="slider-item">
+      <header><span>星光辉度</span><span id="val-glow">105%</span></header>
+      <input type="range" id="range-glow" min="0.55" max="1.5" step="0.05" value="1.05" />
+    </label>
+    <label class="slider-item">
+      <header><span>霜雪密度</span><span id="val-snow">100%</span></header>
+      <input type="range" id="range-snow" min="0" max="1" step="0.05" value="1" />
+    </label>
+    <label style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-dim);cursor:pointer;">
+      <span>螺旋星轨丝带</span>
+      <input type="checkbox" id="toggle-ribbon" checked style="accent-color:var(--accent);" />
+    </label>
+  </aside>
+
+  <!-- 底部玻璃态操控台 -->
+  <section class="control-dock" aria-label="圣诞树控制台">
+    <div class="palette-row">
+      <div class="swatches" id="swatches"></div>
+      <button class="pill-toggle" id="cycle-btn">
+        <span class="dot"></span>
+        <span>流光轮换</span>
+      </button>
+    </div>
+    <div class="mode-row">
+      <button class="mode-btn" data-mode="wave">波澜星海</button>
+      <button class="mode-btn" data-mode="spiral">螺旋跃迁</button>
+      <button class="mode-btn" data-mode="meteor">星雨倾泻</button>
+      <button class="mode-btn active" data-mode="pulse">脉冲星环</button>
+    </div>
+    <div class="action-row">
+      <button class="action-btn" id="btn-wish">星愿</button>
+      <button class="action-btn" id="btn-firework">烟花</button>
+    </div>
+  </section>
+
+  <div class="hint-caption">拖拽 360° 旋转 · 滚轮缩放 · 可上传照片挂上拍立得</div>
+
+  <!-- 许愿弹窗 -->
+  <div class="modal-backdrop" id="wish-modal">
+    <div class="modal-card">
+      <h3>放飞冬夜星愿</h3>
+      <p>写下一句心愿，它将化作一束金色流光沿圣诞树螺旋升空，在星冠顶端绽放烟花。</p>
+      <input class="modal-input" id="wish-input" maxlength="28" placeholder="例如：愿 2026 岁岁平安，星光常伴" />
+      <div class="modal-actions">
+        <button class="pill-toggle" id="wish-cancel">取消</button>
+        <button class="action-btn" id="wish-send">放飞星愿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 冬夜贺卡弹窗 -->
+  <div class="modal-backdrop" id="card-modal">
+    <div class="modal-card">
+      <h3>NOEL · 冬夜星穹贺卡</h3>
+      <p>写下你想送给 TA 或自己的圣诞寄语，点击点亮后将飘浮于星穹之中。</p>
+      <textarea class="modal-textarea" id="card-input" maxlength="60" placeholder="Merry Christmas! 愿你被冬夜最温柔的星光拥抱。"></textarea>
+      <div class="modal-actions">
+        <button class="pill-toggle" id="card-close">关闭</button>
+        <button class="action-btn" id="card-apply">点亮祝福</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 照片管理与删除弹窗 -->
+  <div class="modal-backdrop" id="photo-modal">
+    <div class="modal-card">
+      <h3>管理已挂上的照片</h3>
+      <p>点击单张照片右上角 × 可移除该张照片，或一键清空恢复默认极光卡片。</p>
+      <div id="photo-list"></div>
+      <div class="modal-actions">
+        <button class="pill-toggle" id="photo-modal-close">关闭</button>
+        <button class="action-btn" id="photo-clear-all">清空全部</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="photo-input" accept="image/*" multiple hidden />
+  <div class="toast" id="toast"></div>
+
+  <script>const THEMES = [
+  {
+    id: "emerald",
+    name: "翡翠森光",
+    swatch: "#17c981",
+    bgTop: "#061918",
+    bgMid: "#0a2a26",
+    bgBot: "#040d0f",
+    primary: [96, 255, 198],
+    secondary: [185, 255, 224],
+    accent: [255, 218, 128],
+    ribbon: [148, 255, 215],
+    accentHex: "#55f0b8",
+    ornaments: ["#8fffe0", "#ffd97d", "#ff9bb8", "#b3f3ff", "#fff4d6"]
+  },
+  {
+    id: "sakura",
+    name: "绯樱星霞",
+    swatch: "#d92aa8",
+    bgTop: "#1a0820",
+    bgMid: "#2a0e32",
+    bgBot: "#0b0512",
+    primary: [255, 126, 218],
+    secondary: [255, 198, 240],
+    accent: [152, 215, 255],
+    ribbon: [255, 168, 232],
+    accentHex: "#ff7ed8",
+    ornaments: ["#ff9fe3", "#ffd2f4", "#a9dcff", "#ffe2a8", "#ffffff"]
+  },
+  {
+    id: "gold",
+    name: "鎏金暖冬",
+    swatch: "#e5b243",
+    bgTop: "#1a1309",
+    bgMid: "#291d0c",
+    bgBot: "#0d0905",
+    primary: [255, 212, 118],
+    secondary: [255, 240, 192],
+    accent: [255, 154, 116],
+    ribbon: [255, 224, 150],
+    accentHex: "#ffd06b",
+    ornaments: ["#ffe099", "#fff4d2", "#ffb285", "#9de3ff", "#ffffff"]
+  },
+  {
+    id: "frost",
+    name: "霜月星穹",
+    swatch: "#2f8cd6",
+    bgTop: "#08142b",
+    bgMid: "#0e2245",
+    bgBot: "#040813",
+    primary: [128, 212, 255],
+    secondary: [215, 242, 255],
+    accent: [255, 174, 214],
+    ribbon: [176, 228, 255],
+    accentHex: "#74c6ff",
+    ornaments: ["#b5e7ff", "#ffbedd", "#d8c7ff", "#fff4c9", "#ffffff"]
+  },
+  {
+    id: "crimson",
+    name: "炽焰圣诞",
+    swatch: "#dd3535",
+    bgTop: "#1d090d",
+    bgMid: "#2f1018",
+    bgBot: "#0c0508",
+    primary: [255, 110, 118],
+    secondary: [255, 206, 172],
+    accent: [255, 220, 128],
+    ribbon: [255, 156, 152],
+    accentHex: "#ff6b72",
+    ornaments: ["#ff8a92", "#ffd685", "#fff2cc", "#9be7ff", "#ffffff"]
+  }
+];
+
+const MODE_META = {
+  wave: {
+    label: "波澜星海",
+    subtitle: "极光潮汐起伏荡漾 · 柔光星尘缓流"
+  },
+  spiral: {
+    label: "螺旋跃迁",
+    subtitle: "星轨光带疾旋升腾 · 银河粒子跃迁"
+  },
+  meteor: {
+    label: "星雨倾泻",
+    subtitle: "霜雪流星垂落星河 · 细碎银光闪烁"
+  },
+  pulse: {
+    label: "脉冲星环",
+    subtitle: "天体浑仪节律共振扩散"
+  }
+};
+
+class CelestialMusicBox {
+  constructor() {
+    this.ctx = null;
+    this.playing = false;
+    this.timer = null;
+    this.step = 0;
+    this.melody = [
+      [659.25, 0.45], [659.25, 0.45], [659.25, 0.9],
+      [659.25, 0.45], [659.25, 0.45], [659.25, 0.9],
+      [659.25, 0.45], [783.99, 0.45], [523.25, 0.65], [587.33, 0.25], [659.25, 1.3],
+      [698.46, 0.45], [698.46, 0.45], [698.46, 0.65], [698.46, 0.25],
+      [698.46, 0.45], [659.25, 0.45], [659.25, 0.45], [659.25, 0.45],
+      [659.25, 0.45], [587.33, 0.45], [587.33, 0.45], [659.25, 0.45],
+      [587.33, 0.85], [783.99, 0.95],
+      [523.25, 0.5], [659.25, 0.5], [783.99, 0.5], [1046.5, 1.0],
+      [987.77, 0.45], [880.0, 0.45], [783.99, 0.9],
+      [698.46, 0.45], [659.25, 0.45], [587.33, 0.5], [523.25, 1.3]
+    ];
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
+  }
+
+  playBell(freq, duration = 0.8, volume = 0.08) {
+    this.ensureContext();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const oscMain = this.ctx.createOscillator();
+    const oscHarm = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    oscMain.type = "sine";
+    oscHarm.type = "triangle";
+    oscMain.frequency.setValueAtTime(freq, now);
+    oscHarm.frequency.setValueAtTime(freq * 2, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.55);
+
+    oscMain.connect(gain);
+    oscHarm.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    oscMain.start(now);
+    oscHarm.start(now);
+    oscMain.stop(now + duration + 0.6);
+    oscHarm.stop(now + duration + 0.6);
+  }
+
+  playChime() {
+    const notes = [880, 1108.73, 1318.51, 1760];
+    notes.forEach((n, idx) => {
+      setTimeout(() => this.playBell(n, 0.5, 0.045), idx * 65);
+    });
+  }
+
+  playFireworkPop() {
+    const notes = [523.25, 783.99, 1046.5, 1567.98];
+    notes.forEach((n, idx) => {
+      setTimeout(() => this.playBell(n, 0.35, 0.03), idx * 35);
+    });
+  }
+
+  toggle() {
+    if (this.playing) {
+      this.stop();
+      return false;
+    }
+    this.ensureContext();
+    this.playing = true;
+    this.scheduleNext();
+    return true;
+  }
+
+  scheduleNext() {
+    if (!this.playing) return;
+    const [freq, dur] = this.melody[this.step % this.melody.length];
+    this.playBell(freq, dur, 0.07);
+    if (this.step % 3 === 0) {
+      this.playBell(freq * 0.5, dur * 1.4, 0.032);
+    }
+    this.step += 1;
+    this.timer = setTimeout(() => this.scheduleNext(), dur * 640);
+  }
+
+  stop() {
+    this.playing = false;
+    if (this.timer) {
+      clearTimeout(this.timer);
+      this.timer = null;
+    }
+  }
+}
+
+
+class StarlightTreeEngine {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    this.themeIndex = 3;
+    this.targetTheme = THEMES[3];
+    this.currentColor = {
+      primary: [...this.targetTheme.primary],
+      secondary: [...this.targetTheme.secondary],
+      accent: [...this.targetTheme.accent],
+      ribbon: [...this.targetTheme.ribbon]
+    };
+    this.autoCycle = false;
+    this.cycleTimer = 0;
+
+    this.mode = "pulse";
+    this.settings = {
+      spinSpeed: 0.42,
+      brightness: 1.05,
+      snowDensity: 1.0,
+      orbitRings: true
+    };
+
+    this.cam = {
+      yaw: 0,
+      pitch: 0.16,
+      targetYaw: 0,
+      targetPitch: 0.16,
+      zoom: 1.0,
+      targetZoom: 1.0,
+      dragging: false,
+      lastX: 0,
+      lastY: 0,
+      velYaw: 0
+    };
+
+    this.time = 0;
+    this.lastFrame = performance.now();
+
+    this.bgStars = [];
+    this.snowflakes = [];
+    this.treeParticles = [];
+    this.ornaments = [];
+    this.gifts = [];
+    this.polaroids = [];
+    this.wishes = [];
+    this.fireworks = [];
+    this.meteors = [];
+    this.pulseRings = [];
+    this.floatingLabels = [];
+
+    this.initSceneData();
+    this.resize();
+    this.bindEvents();
+  }
+
+  initSceneData() {
+    this.bgStars = Array.from({ length: 240 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      size: 0.5 + Math.random() * 1.9,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.6 + Math.random() * 2.2,
+      alpha: 0.2 + Math.random() * 0.75
+    }));
+
+    this.snowflakes = Array.from({ length: 170 }, () => ({
+      x: (Math.random() - 0.5) * 2.4,
+      y: (Math.random() - 0.5) * 2.0,
+      z: Math.random() * 1.8 + 0.3,
+      r: 1.1 + Math.random() * 3.8,
+      vy: 0.04 + Math.random() * 0.12,
+      drift: (Math.random() - 0.5) * 0.08,
+      phase: Math.random() * Math.PI * 2,
+      bokeh: Math.random() > 0.78
+    }));
+
+    const count = 1550;
+    for (let i = 0; i < count; i++) {
+      const u = Math.pow(Math.random(), 0.78);
+      const y = -235 + u * 430;
+      const tierWave = 1 + 0.14 * Math.sin(u * Math.PI * 11);
+      const maxR = (10 + u * 165) * tierWave;
+      const radialShell = Math.pow(Math.random(), 0.42);
+      const radius = maxR * (0.28 + 0.72 * radialShell);
+      const angle = Math.random() * Math.PI * 2;
+      const kind = Math.random();
+      this.treeParticles.push({
+        u,
+        baseY: y,
+        baseR: radius,
+        angle,
+        size: kind > 0.9 ? 2.4 + Math.random() * 2.2 : 0.9 + Math.random() * 1.7,
+        phase: Math.random() * Math.PI * 2,
+        twinkle: 1.5 + Math.random() * 3.2,
+        layer: kind > 0.82 ? "accent" : kind > 0.45 ? "secondary" : "primary",
+        outerMist: radialShell > 0.92 && Math.random() > 0.6
+      });
+    }
+
+    for (let i = 0; i < 96; i++) {
+      const u = 0.1 + (i / 96) * 0.86;
+      const y = -235 + u * 430 + (Math.random() - 0.5) * 14;
+      const r = (14 + u * 162) * (0.86 + Math.random() * 0.18);
+      const angle = i * 2.39996 + Math.random() * 0.3;
+      this.ornaments.push({
+        u,
+        y,
+        r,
+        angle,
+        size: 3.2 + Math.random() * 3.8,
+        colorIdx: i % 5,
+        shape: i % 3 === 0 ? "diamond" : i % 3 === 1 ? "drop" : "orb",
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    const giftCount = 16;
+    for (let i = 0; i < giftCount; i++) {
+      const a = (i / giftCount) * Math.PI * 2 + 0.15;
+      const ring = i % 2 === 0 ? 196 : 238;
+      this.gifts.push({
+        angle: a,
+        r: ring + (Math.random() - 0.5) * 14,
+        y: 194,
+        size: i % 2 === 0 ? 15 + (i % 3) * 2.5 : 13 + (i % 2) * 3,
+        hueShift: i % 5,
+        rotOffset: Math.random() * Math.PI
+      });
+    }
+
+    const defaultCaptions = ["NOEL 2026", "STARLIGHT", "WINTER", "WISH", "AURORA", "FROST"];
+    const positions = [
+      { u: 0.25, angle: 0.4 },
+      { u: 0.39, angle: 2.2 },
+      { u: 0.52, angle: 4.1 },
+      { u: 0.62, angle: 0.05 },
+      { u: 0.72, angle: 3.1 },
+      { u: 0.82, angle: 5.1 }
+    ];
+    this.polaroids = positions.map((pos, idx) => ({
+      u: pos.u,
+      y: -235 + pos.u * 430,
+      r: (16 + pos.u * 165) * 1.03,
+      angle: pos.angle,
+      tilt: (idx % 2 === 0 ? -1 : 1) * (0.08 + (idx % 3) * 0.04),
+      caption: defaultCaptions[idx],
+      img: null,
+      styleIdx: idx
+    }));
+
+    this.pulseRings = [0, 0.33, 0.66];
+  }
+
+  setTheme(index) {
+    this.themeIndex = (index + THEMES.length) % THEMES.length;
+    this.targetTheme = THEMES[this.themeIndex];
+    const root = document.documentElement;
+    root.style.setProperty("--accent", this.targetTheme.accentHex);
+    root.style.setProperty("--accent-soft", this.hexToRgba(this.targetTheme.accentHex, 0.24));
+    root.style.setProperty("--accent-glow", this.hexToRgba(this.targetTheme.accentHex, 0.55));
+    return this.targetTheme;
+  }
+
+  setMode(mode) {
+    this.mode = mode;
+    return MODE_META[mode];
+  }
+
+  setPolaroidImages(images) {
+    images.forEach((img, idx) => {
+      if (this.polaroids[idx % this.polaroids.length]) {
+        this.polaroids[idx % this.polaroids.length].img = img;
+      }
+    });
+  }
+
+  removePolaroidImage(idx) {
+    if (this.polaroids[idx]) {
+      this.polaroids[idx].img = null;
+    }
+  }
+
+  clearPolaroidImages() {
+    this.polaroids.forEach((card) => {
+      card.img = null;
+    });
+  }
+
+  getUploadedPolaroids() {
+    return this.polaroids
+      .map((card, idx) => ({ idx, img: card.img, caption: card.caption }))
+      .filter((item) => Boolean(item.img));
+  }
+
+  launchWish(text = "星愿已送达星穹") {
+    const angle = Math.random() * Math.PI * 2;
+    this.wishes.push({
+      t: 0,
+      angle,
+      trail: [],
+      text
+    });
+    this.floatingLabels.push({
+      text,
+      x: this.width * (0.35 + Math.random() * 0.3),
+      y: this.height * 0.64,
+      vy: -0.65,
+      alpha: 1
+    });
+  }
+
+  launchFirework(count = 3) {
+    const palette = this.targetTheme.ornaments;
+    for (let k = 0; k < count; k++) {
+      setTimeout(() => {
+        const cx = (Math.random() - 0.5) * 320;
+        const cy = -260 - Math.random() * 110;
+        const cz = (Math.random() - 0.5) * 180;
+        const color = palette[Math.floor(Math.random() * palette.length)];
+        const sparks = [];
+        const num = 58;
+        for (let i = 0; i < num; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const spd = 1.6 + Math.random() * 3.6;
+          sparks.push({
+            x: cx,
+            y: cy,
+            z: cz,
+            vx: Math.sin(phi) * Math.cos(theta) * spd,
+            vy: Math.cos(phi) * spd,
+            vz: Math.sin(phi) * Math.sin(theta) * spd,
+            life: 1,
+            decay: 0.011 + Math.random() * 0.012,
+            size: 1.5 + Math.random() * 2.2,
+            color
+          });
+        }
+        this.fireworks.push(...sparks);
+      }, k * 210);
+    }
+  }
+
+  resetView() {
+    this.cam.targetYaw = 0;
+    this.cam.targetPitch = 0.16;
+    this.cam.targetZoom = 1.0;
+  }
+
+  captureSnapshot() {
+    return this.canvas.toDataURL("image/png");
+  }
+
+  resize() {
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  bindEvents() {
+    window.addEventListener("resize", () => this.resize());
+
+    const onDown = (x, y) => {
+      this.cam.dragging = true;
+      this.cam.lastX = x;
+      this.cam.lastY = y;
+      this.cam.velYaw = 0;
+    };
+    const onMove = (x, y) => {
+      if (!this.cam.dragging) return;
+      const dx = x - this.cam.lastX;
+      const dy = y - this.cam.lastY;
+      this.cam.lastX = x;
+      this.cam.lastY = y;
+      this.cam.targetYaw += dx * 0.008;
+      this.cam.velYaw = dx * 0.006;
+      this.cam.targetPitch = Math.max(-0.32, Math.min(0.68, this.cam.targetPitch + dy * 0.005));
+    };
+    const onUp = () => {
+      this.cam.dragging = false;
+    };
+
+    this.canvas.addEventListener("pointerdown", (e) => {
+      this.canvas.setPointerCapture(e.pointerId);
+      onDown(e.clientX, e.clientY);
+    });
+    this.canvas.addEventListener("pointermove", (e) => onMove(e.clientX, e.clientY));
+    this.canvas.addEventListener("pointerup", onUp);
+    this.canvas.addEventListener("pointercancel", onUp);
+
+    this.canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      this.cam.targetZoom = Math.max(0.68, Math.min(1.65, this.cam.targetZoom - e.deltaY * 0.0008));
+    }, { passive: false });
+  }
+
+  project(x, y, z) {
+    const cy = Math.cos(this.cam.yaw);
+    const sy = Math.sin(this.cam.yaw);
+    const cp = Math.cos(this.cam.pitch);
+    const sp = Math.sin(this.cam.pitch);
+
+    const rx = x * cy - z * sy;
+    const rz1 = x * sy + z * cy;
+    const ry = y * cp - rz1 * sp;
+    const rz = y * sp + rz1 * cp;
+
+    const fov = 760;
+    const dist = 690 / this.cam.zoom;
+    const depth = dist + rz;
+    if (depth < 60) return null;
+    const scale = fov / depth;
+    const baseScale = Math.min(this.width, this.height * 0.95) / 680;
+    const s = scale * baseScale;
+    const centerY = this.height * 0.51;
+    return {
+      x: this.width * 0.5 + rx * s,
+      y: centerY + ry * s,
+      z: rz,
+      scale: s
+    };
+  }
+
+  lerpRgb(curr, target, factor) {
+    curr[0] += (target[0] - curr[0]) * factor;
+    curr[1] += (target[1] - curr[1]) * factor;
+    curr[2] += (target[2] - curr[2]) * factor;
+  }
+
+  rgbStr(rgb, alpha = 1) {
+    return `rgba(${rgb[0] | 0}, ${rgb[1] | 0}, ${rgb[2] | 0}, ${alpha})`;
+  }
+
+  hexToRgba(hex, alpha) {
+    const v = parseInt(hex.slice(1), 16);
+    return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${alpha})`;
+  }
+
+  update(dt) {
+    this.time += dt;
+
+    if (this.autoCycle) {
+      this.cycleTimer += dt;
+      if (this.cycleTimer > 6.5) {
+        this.cycleTimer = 0;
+        this.setTheme(this.themeIndex + 1);
+        if (this.onThemeAutoChange) this.onThemeAutoChange(this.themeIndex);
+      }
+    }
+
+    const f = Math.min(1, dt * 3.2);
+    this.lerpRgb(this.currentColor.primary, this.targetTheme.primary, f);
+    this.lerpRgb(this.currentColor.secondary, this.targetTheme.secondary, f);
+    this.lerpRgb(this.currentColor.accent, this.targetTheme.accent, f);
+    this.lerpRgb(this.currentColor.ribbon, this.targetTheme.ribbon, f);
+
+    if (!this.cam.dragging) {
+      const speedBoost = this.mode === "spiral" ? 1.75 : 1.0;
+      this.cam.targetYaw += dt * this.settings.spinSpeed * speedBoost + this.cam.velYaw;
+      this.cam.velYaw *= 0.92;
+    }
+    this.cam.yaw += (this.cam.targetYaw - this.cam.yaw) * 0.1;
+    this.cam.pitch += (this.cam.targetPitch - this.cam.pitch) * 0.1;
+    this.cam.zoom += (this.cam.targetZoom - this.cam.zoom) * 0.1;
+
+    if (this.mode === "meteor" && Math.random() < dt * 4.5) {
+      this.meteors.push({
+        x: Math.random() * this.width * 1.15,
+        y: -20 + Math.random() * this.height * 0.3,
+        vx: -240 - Math.random() * 180,
+        vy: 300 + Math.random() * 190,
+        life: 1,
+        len: 45 + Math.random() * 55
+      });
+    }
+    this.meteors = this.meteors.filter((m) => {
+      m.x += m.vx * dt;
+      m.y += m.vy * dt;
+      m.life -= dt * 1.1;
+      return m.life > 0;
+    });
+
+    const ringSpeed = this.mode === "pulse" ? 0.34 : 0.18;
+    for (let i = 0; i < this.pulseRings.length; i++) {
+      this.pulseRings[i] = (this.pulseRings[i] + dt * ringSpeed) % 1;
+    }
+
+    this.wishes = this.wishes.filter((w) => {
+      w.t += dt * 0.52;
+      const u = 1 - w.t;
+      const y = -245 + u * 440;
+      const r = Math.max(8, (18 + u * 185) * 1.08);
+      const a = w.angle + w.t * Math.PI * 5.2;
+      const pt = { x: Math.cos(a) * r, y, z: Math.sin(a) * r };
+      w.trail.push(pt);
+      if (w.trail.length > 26) w.trail.shift();
+      if (w.t >= 1) {
+        this.launchFirework(1);
+        return false;
+      }
+      return true;
+    });
+
+    this.fireworks = this.fireworks.filter((p) => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.z += p.vz;
+      p.vy += 0.045;
+      p.vx *= 0.982;
+      p.vz *= 0.982;
+      p.life -= p.decay;
+      return p.life > 0;
+    });
+
+    this.floatingLabels = this.floatingLabels.filter((lb) => {
+      lb.y += lb.vy;
+      lb.alpha -= dt * 0.24;
+      return lb.alpha > 0;
+    });
+  }
+
+  drawBackground(ctx) {
+    const t = this.targetTheme;
+    const g = ctx.createRadialGradient(
+      this.width * 0.5, this.height * 0.28, 10,
+      this.width * 0.5, this.height * 0.55, Math.max(this.width, this.height) * 0.85
+    );
+    g.addColorStop(0, t.bgMid);
+    g.addColorStop(0.52, t.bgTop);
+    g.addColorStop(1, t.bgBot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const neb1 = ctx.createRadialGradient(
+      this.width * 0.25 + Math.sin(this.time * 0.22) * 35,
+      this.height * 0.16,
+      10,
+      this.width * 0.25,
+      this.height * 0.18,
+      this.width * 0.45
+    );
+    neb1.addColorStop(0, this.rgbStr(this.currentColor.primary, 0.14));
+    neb1.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = neb1;
+    ctx.fillRect(0, 0, this.width, this.height);
+
+    const neb2 = ctx.createRadialGradient(
+      this.width * 0.78 + Math.cos(this.time * 0.18) * 35,
+      this.height * 0.22,
+      10,
+      this.width * 0.78,
+      this.height * 0.22,
+      this.width * 0.42
+    );
+    neb2.addColorStop(0, this.rgbStr(this.currentColor.accent, 0.12));
+    neb2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = neb2;
+    ctx.fillRect(0, 0, this.width, this.height);
+    ctx.restore();
+
+    for (const s of this.bgStars) {
+      const tw = 0.45 + 0.55 * Math.sin(this.time * s.speed + s.phase);
+      ctx.fillStyle = `rgba(230, 244, 255, ${s.alpha * tw})`;
+      ctx.beginPath();
+      ctx.arc(s.x * this.width, s.y * this.height, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const treeGlow = ctx.createRadialGradient(
+      this.width * 0.5, this.height * 0.48, 12,
+      this.width * 0.5, this.height * 0.5, Math.min(this.width, this.height) * 0.44
+    );
+    treeGlow.addColorStop(0, this.rgbStr(this.currentColor.primary, 0.22 * this.settings.brightness));
+    treeGlow.addColorStop(0.55, this.rgbStr(this.currentColor.primary, 0.06));
+    treeGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = treeGlow;
+    ctx.fillRect(0, 0, this.width, this.height);
+  }
+
+  drawAstrolabeBase(ctx) {
+    const baseY = 202;
+    const rings = [132, 168, 212, 252, 305];
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    const centerP = this.project(0, baseY, 0);
+    if (centerP) {
+      const floorGlow = ctx.createRadialGradient(
+        centerP.x, centerP.y, 4,
+        centerP.x, centerP.y, 265 * centerP.scale
+      );
+      floorGlow.addColorStop(0, this.rgbStr(this.currentColor.secondary, 0.28));
+      floorGlow.addColorStop(0.5, this.rgbStr(this.currentColor.primary, 0.14));
+      floorGlow.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = floorGlow;
+      ctx.beginPath();
+      ctx.ellipse(centerP.x, centerP.y, 290 * centerP.scale, 105 * centerP.scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rings.forEach((radius, idx) => {
+      ctx.beginPath();
+      const segs = 96;
+      for (let i = 0; i <= segs; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const p = this.project(Math.cos(a) * radius, baseY, Math.sin(a) * radius);
+        if (!p) continue;
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      const alpha = idx === 2 ? 0.55 : idx === 4 ? 0.24 : 0.34;
+      ctx.strokeStyle = this.rgbStr(idx === 2 ? this.currentColor.secondary : this.currentColor.primary, alpha);
+      ctx.lineWidth = idx === 2 ? 2.1 : 1.1;
+      ctx.stroke();
+    });
+
+    const tickSpin = this.time * 0.08;
+    for (let i = 0; i < 36; i++) {
+      const a = (i / 36) * Math.PI * 2 + tickSpin;
+      const inner = i % 3 === 0 ? 156 : 164;
+      const outer = i % 3 === 0 ? 222 : 210;
+      const p1 = this.project(Math.cos(a) * inner, baseY, Math.sin(a) * inner);
+      const p2 = this.project(Math.cos(a) * outer, baseY, Math.sin(a) * outer);
+      if (p1 && p2) {
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = this.rgbStr(this.currentColor.secondary, i % 3 === 0 ? 0.42 : 0.18);
+        ctx.lineWidth = i % 3 === 0 ? 1.3 : 0.8;
+        ctx.stroke();
+      }
+    }
+
+    for (const pr of this.pulseRings) {
+      const radius = 90 + pr * 235;
+      const alpha = (1 - pr) * (this.mode === "pulse" ? 0.65 : 0.3);
+      ctx.beginPath();
+      for (let i = 0; i <= 72; i++) {
+        const a = (i / 72) * Math.PI * 2;
+        const p = this.project(Math.cos(a) * radius, baseY, Math.sin(a) * radius);
+        if (!p) continue;
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
+      ctx.strokeStyle = this.rgbStr(this.currentColor.secondary, alpha);
+      ctx.lineWidth = 2.0 * (1 - pr) + 0.5;
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  drawSpiralRibbons(ctx) {
+    if (!this.settings.orbitRings) return;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const turns = 5.6;
+    const steps = 220;
+
+    for (let strand = 0; strand < 2; strand++) {
+      const phaseOffset = strand * Math.PI;
+      const spin = this.time * (this.mode === "spiral" ? 1.6 : 0.45) * (strand === 0 ? 1 : -0.55);
+      ctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const y = -225 + u * 422;
+        const wave = this.mode === "wave" ? Math.sin(u * 14 - this.time * 3.2) * 10 : 0;
+        const r = (18 + u * 172) * (strand === 0 ? 1.04 : 0.96) + wave;
+        const a = u * Math.PI * 2 * turns + phaseOffset + spin;
+        const p = this.project(Math.cos(a) * r, y, Math.sin(a) * r);
+        if (!p) continue;
+        if (!started) {
+          ctx.moveTo(p.x, p.y);
+          started = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.strokeStyle = this.rgbStr(this.currentColor.ribbon, (strand === 0 ? 0.24 : 0.14) * this.settings.brightness);
+      ctx.lineWidth = strand === 0 ? 7.5 : 4.2;
+      ctx.stroke();
+      ctx.strokeStyle = `rgba(240, 250, 255, ${(strand === 0 ? 0.72 : 0.42) * this.settings.brightness})`;
+      ctx.lineWidth = strand === 0 ? 2.1 : 1.1;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawCrownStar(ctx) {
+    const top = this.project(0, -248, 0);
+    if (!top) return;
+    const s = top.scale;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+
+    const ringConfigs = [
+      { rx: 40, ry: 14, rot: 0.42 + this.time * 0.4 },
+      { rx: 38, ry: 13, rot: -0.55 - this.time * 0.34 },
+      { rx: 28, ry: 10, rot: 1.2 + this.time * 0.55 }
+    ];
+    ringConfigs.forEach((rc, idx) => {
+      ctx.save();
+      ctx.translate(top.x, top.y);
+      ctx.rotate(rc.rot);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rc.rx * s, rc.ry * s, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = this.rgbStr(idx === 0 ? this.currentColor.secondary : this.currentColor.primary, 0.78);
+      ctx.lineWidth = (idx === 0 ? 2.1 : 1.4) * Math.max(0.7, s);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    const pulse = 1 + 0.12 * Math.sin(this.time * 3.4);
+    const rOuter = 64 * s * pulse;
+    const glow = ctx.createRadialGradient(top.x, top.y, 1, top.x, top.y, rOuter);
+    glow.addColorStop(0, "rgba(255, 255, 255, 1)");
+    glow.addColorStop(0.22, this.rgbStr(this.currentColor.secondary, 0.92));
+    glow.addColorStop(0.55, this.rgbStr(this.currentColor.primary, 0.36));
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(top.x, top.y, rOuter, 0, Math.PI * 2);
+    ctx.fill();
+
+    const drawRay = (len, thick, rot, alpha) => {
+      ctx.save();
+      ctx.translate(top.x, top.y);
+      ctx.rotate(rot);
+      const rg = ctx.createLinearGradient(-len, 0, len, 0);
+      rg.addColorStop(0, "rgba(255,255,255,0)");
+      rg.addColorStop(0.5, `rgba(255,255,255,${alpha})`);
+      rg.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(-len, -thick * 0.5, len * 2, thick);
+      ctx.restore();
+    };
+    drawRay(115 * s * pulse, 2.4 * s, 0, 0.85);
+    drawRay(62 * s * pulse, 2.0 * s, Math.PI * 0.5, 0.72);
+    drawRay(44 * s * pulse, 1.4 * s, Math.PI * 0.25, 0.52);
+    drawRay(44 * s * pulse, 1.4 * s, -Math.PI * 0.25, 0.52);
+    ctx.restore();
+  }
+
+  drawGiftBox(ctx, g, p) {
+    const sz = g.size * p.scale;
+    const color = this.targetTheme.ornaments[g.hueShift];
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.globalAlpha = 0.92;
+
+    ctx.fillStyle = this.hexToRgba(color, 0.28);
+    ctx.strokeStyle = this.hexToRgba(color, 0.88);
+    ctx.lineWidth = Math.max(1, 1.3 * p.scale);
+    ctx.beginPath();
+    ctx.roundRect(-sz * 0.55, -sz * 0.55, sz * 1.1, sz * 1.0, 3 * p.scale);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillRect(-sz * 0.55, -sz * 0.55, sz * 1.1, sz * 0.24);
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.82)";
+    ctx.fillRect(-sz * 0.08, -sz * 0.55, sz * 0.16, sz * 1.0);
+    ctx.fillRect(-sz * 0.55, -sz * 0.12, sz * 1.1, sz * 0.15);
+    ctx.restore();
+  }
+
+  drawPolaroid(ctx, card, p) {
+    const w = 32 * p.scale;
+    const h = 39 * p.scale;
+    if (w < 8) return;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(card.tilt);
+
+    ctx.shadowColor = this.rgbStr(this.currentColor.primary, 0.55);
+    ctx.shadowBlur = 12 * p.scale;
+    ctx.fillStyle = "rgba(246, 250, 255, 0.94)";
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.5, -h * 0.5, w, h, 2.2 * p.scale);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    const pad = w * 0.09;
+    const imgW = w - pad * 2;
+    const imgH = imgW * 0.96;
+    const imgX = -w * 0.5 + pad;
+    const imgY = -h * 0.5 + pad;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(imgX, imgY, imgW, imgH);
+    ctx.clip();
+    if (card.img) {
+      ctx.drawImage(card.img, imgX, imgY, imgW, imgH);
+    } else {
+      const grad = ctx.createLinearGradient(imgX, imgY, imgX, imgY + imgH);
+      grad.addColorStop(0, "#0b1a36");
+      grad.addColorStop(0.55, this.rgbStr(this.currentColor.primary, 0.72));
+      grad.addColorStop(1, "#091124");
+      ctx.fillStyle = grad;
+      ctx.fillRect(imgX, imgY, imgW, imgH);
+      ctx.fillStyle = "rgba(255,255,255,0.9)";
+      ctx.beginPath();
+      ctx.arc(imgX + imgW * (0.28 + (card.styleIdx % 3) * 0.22), imgY + imgH * 0.28, Math.max(1, 1.8 * p.scale), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(7, 13, 28, 0.82)";
+      ctx.beginPath();
+      ctx.moveTo(imgX, imgY + imgH);
+      ctx.lineTo(imgX + imgW * 0.35, imgY + imgH * 0.62);
+      ctx.lineTo(imgX + imgW * 0.65, imgY + imgH * 0.78);
+      ctx.lineTo(imgX + imgW, imgY + imgH * 0.55);
+      ctx.lineTo(imgX + imgW, imgY + imgH);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  render() {
+    const ctx = this.ctx;
+    this.drawBackground(ctx);
+    this.drawAstrolabeBase(ctx);
+
+    const topP = this.project(0, -238, 0);
+    const botP = this.project(0, 198, 0);
+    if (topP && botP) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const trunkGrad = ctx.createLinearGradient(topP.x, topP.y, botP.x, botP.y);
+      trunkGrad.addColorStop(0, "rgba(255,255,255,0.75)");
+      trunkGrad.addColorStop(0.5, this.rgbStr(this.currentColor.primary, 0.36));
+      trunkGrad.addColorStop(1, this.rgbStr(this.currentColor.primary, 0.12));
+      ctx.strokeStyle = trunkGrad;
+      ctx.lineWidth = Math.max(2, 5.5 * botP.scale);
+      ctx.beginPath();
+      ctx.moveTo(topP.x, topP.y);
+      ctx.lineTo(botP.x, botP.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const drawList = [];
+
+    for (const pt of this.treeParticles) {
+      let y = pt.baseY;
+      let r = pt.baseR;
+      let a = pt.angle;
+
+      if (this.mode === "wave") {
+        y += Math.sin(pt.u * 10 - this.time * 2.8 + pt.angle) * 7.5;
+        r += Math.cos(pt.u * 8 - this.time * 2.4) * 5;
+      } else if (this.mode === "spiral") {
+        a += this.time * (0.4 + (1 - pt.u) * 0.6);
+      } else if (this.mode === "meteor") {
+        y += ((this.time * 42 + pt.phase * 25) % 24) - 12;
+      } else if (this.mode === "pulse") {
+        const beat = Math.sin(this.time * 3.1 - pt.u * 7.5);
+        r += beat * 4.8;
+      }
+
+      if (pt.outerMist) {
+        r += 14 + Math.sin(this.time * 1.4 + pt.phase) * 7;
+      }
+
+      const p = this.project(Math.cos(a) * r, y, Math.sin(a) * r);
+      if (!p) continue;
+      drawList.push({ type: "particle", z: p.z, p, pt });
+    }
+
+    for (const orn of this.ornaments) {
+      const bob = Math.sin(this.time * 2.2 + orn.phase) * 2.5;
+      const p = this.project(Math.cos(orn.angle) * orn.r, orn.y + bob, Math.sin(orn.angle) * orn.r);
+      if (!p) continue;
+      drawList.push({ type: "ornament", z: p.z, p, orn });
+    }
+
+    for (const g of this.gifts) {
+      const p = this.project(Math.cos(g.angle) * g.r, g.y, Math.sin(g.angle) * g.r);
+      if (!p) continue;
+      drawList.push({ type: "gift", z: p.z, p, g });
+    }
+
+    for (const card of this.polaroids) {
+      const p = this.project(Math.cos(card.angle) * card.r, card.y, Math.sin(card.angle) * card.r);
+      if (!p) continue;
+      drawList.push({ type: "polaroid", z: p.z, p, card });
+    }
+
+    drawList.sort((a, b) => b.z - a.z);
+
+    const midIdx = Math.floor(drawList.length * 0.55);
+    const renderItem = (item) => {
+      const { type, p } = item;
+      if (type === "particle") {
+        const pt = item.pt;
+        const tw = 0.42 + 0.58 * Math.sin(this.time * pt.twinkle + pt.phase);
+        const alpha = Math.min(1, tw * (pt.outerMist ? 0.55 : 0.92) * this.settings.brightness);
+        const col = this.currentColor[pt.layer];
+        const rad = Math.max(0.65, pt.size * p.scale);
+        ctx.fillStyle = this.rgbStr(col, alpha);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        ctx.fill();
+        if (rad > 1.75 && tw > 0.78) {
+          ctx.fillStyle = `rgba(255,255,255,${alpha * 0.75})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad * 0.46, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (type === "ornament") {
+        const orn = item.orn;
+        const colHex = this.targetTheme.ornaments[orn.colorIdx];
+        const rad = Math.max(1.8, orn.size * p.scale);
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.fillStyle = this.hexToRgba(colHex, 0.34);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rad * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = colHex;
+        if (orn.shape === "diamond") {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - rad * 1.3);
+          ctx.lineTo(p.x + rad * 0.9, p.y);
+          ctx.lineTo(p.x, p.y + rad * 1.3);
+          ctx.lineTo(p.x - rad * 0.9, p.y);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.beginPath();
+        ctx.arc(p.x - rad * 0.25, p.y - rad * 0.25, rad * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      } else if (type === "gift") {
+        this.drawGiftBox(ctx, item.g, p);
+      } else if (type === "polaroid") {
+        this.drawPolaroid(ctx, item.card, p);
+      }
+    };
+
+    for (let i = 0; i < midIdx; i++) renderItem(drawList[i]);
+    this.drawSpiralRibbons(ctx);
+    for (let i = midIdx; i < drawList.length; i++) renderItem(drawList[i]);
+
+    this.drawCrownStar(ctx);
+
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const w of this.wishes) {
+      for (let i = 1; i < w.trail.length; i++) {
+        const p1 = this.project(w.trail[i - 1].x, w.trail[i - 1].y, w.trail[i - 1].z);
+        const p2 = this.project(w.trail[i].x, w.trail[i].y, w.trail[i].z);
+        if (!p1 || !p2) continue;
+        const ratio = i / w.trail.length;
+        ctx.strokeStyle = `rgba(255, 248, 214, ${ratio * 0.95})`;
+        ctx.lineWidth = ratio * 4.2;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
+    }
+
+    for (const fw of this.fireworks) {
+      const p = this.project(fw.x, fw.y, fw.z);
+      if (!p) continue;
+      ctx.fillStyle = this.hexToRgba(fw.color, fw.life);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(1, fw.size * p.scale * fw.life), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (const m of this.meteors) {
+      const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 0.14, m.y - m.vy * 0.14);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${m.life})`);
+      grad.addColorStop(1, "rgba(180, 225, 255, 0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.lineTo(m.x - m.vx * 0.14, m.y - m.vy * 0.14);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const visibleSnow = Math.floor(this.snowflakes.length * this.settings.snowDensity);
+    for (let i = 0; i < visibleSnow; i++) {
+      const sf = this.snowflakes[i];
+      sf.y += sf.vy * 0.012 * (this.mode === "meteor" ? 1.8 : 1);
+      sf.x += Math.sin(this.time * 0.7 + sf.phase) * 0.0008 + sf.drift * 0.005;
+      if (sf.y > 1.05) {
+        sf.y = -1.05;
+        sf.x = (Math.random() - 0.5) * 2.4;
+      }
+      const sx = (sf.x * 0.5 + 0.5) * this.width;
+      const sy = (sf.y * 0.5 + 0.5) * this.height;
+      if (sf.bokeh) {
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, sf.r * 3.2);
+        g.addColorStop(0, "rgba(235, 246, 255, 0.24)");
+        g.addColorStop(1, "rgba(235, 246, 255, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sf.r * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = `rgba(235, 247, 255, ${0.35 + 0.35 * Math.sin(this.time + sf.phase)})`;
+        ctx.beginPath();
+        ctx.arc(sx, sy, sf.r * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (const lb of this.floatingLabels) {
+      ctx.save();
+      ctx.font = '14px "PingFang SC", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillStyle = `rgba(255, 248, 224, ${lb.alpha})`;
+      ctx.shadowColor = this.rgbStr(this.currentColor.primary, 0.8);
+      ctx.shadowBlur = 12;
+      ctx.fillText(`✦ ${lb.text} ✦`, lb.x, lb.y);
+      ctx.restore();
+    }
+  }
+
+  start() {
+    const tick = (now) => {
+      const dt = Math.min(0.05, (now - this.lastFrame) / 1000);
+      this.lastFrame = now;
+      this.update(dt);
+      this.render();
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+}
+
+
+window.addEventListener("DOMContentLoaded", () => {
+  const canvas = document.getElementById("scene-canvas");
+  const engine = new StarlightTreeEngine(canvas);
+  const music = new CelestialMusicBox();
+  engine.start();
+
+  const titleEl = document.getElementById("theme-title");
+  const subtitleEl = document.getElementById("mode-subtitle");
+  const toastEl = document.getElementById("toast");
+  const swatchesWrap = document.getElementById("swatches");
+  const cycleBtn = document.getElementById("cycle-btn");
+  const modeButtons = Array.from(document.querySelectorAll(".mode-btn"));
+
+  const tunerPanel = document.getElementById("tuner-panel");
+  const wishModal = document.getElementById("wish-modal");
+  const cardModal = document.getElementById("card-modal");
+  const photoModal = document.getElementById("photo-modal");
+  const photoListEl = document.getElementById("photo-list");
+  const wishInput = document.getElementById("wish-input");
+  const photoInput = document.getElementById("photo-input");
+
+  let toastTimer = null;
+  const showToast = (msg) => {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  };
+
+  // 生成 5 色圆点切换按钮
+  const swatchEls = THEMES.map((theme, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "swatch" + (idx === engine.themeIndex ? " active" : "");
+    btn.style.background = theme.swatch;
+    btn.style.boxShadow = `0 0 12px ${theme.swatch}88`;
+    btn.title = theme.name;
+    btn.addEventListener("click", () => {
+      engine.autoCycle = false;
+      cycleBtn.classList.remove("active");
+      applyTheme(idx);
+    });
+    swatchesWrap.appendChild(btn);
+    return btn;
+  });
+
+  const applyTheme = (idx) => {
+    const t = engine.setTheme(idx);
+    swatchEls.forEach((el, i) => el.classList.toggle("active", i === idx));
+    titleEl.textContent = `冬夜星穹 · ${t.name}`;
+  };
+
+  engine.onThemeAutoChange = (idx) => {
+    const t = THEMES[idx];
+    swatchEls.forEach((el, i) => el.classList.toggle("active", i === idx));
+    titleEl.textContent = `冬夜星穹 · ${t.name}`;
+  };
+
+  // 流光轮换开关
+  cycleBtn.addEventListener("click", () => {
+    engine.autoCycle = !engine.autoCycle;
+    engine.cycleTimer = 0;
+    cycleBtn.classList.toggle("active", engine.autoCycle);
+    showToast(engine.autoCycle ? "已开启流光自动轮换" : "已暂停流光轮换");
+  });
+
+  // 4 种光效律动模式
+  modeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.mode;
+      modeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+      const meta = engine.setMode(mode);
+      subtitleEl.textContent = meta.subtitle;
+      showToast(`已切换：${meta.label}`);
+    });
+  });
+
+  // 星愿按钮
+  document.getElementById("btn-wish").addEventListener("click", () => {
+    wishInput.value = "";
+    wishModal.classList.add("open");
+    setTimeout(() => wishInput.focus(), 60);
+  });
+
+  const submitWish = () => {
+    const text = wishInput.value.trim() || "愿冬夜星光常伴左右";
+    wishModal.classList.remove("open");
+    engine.launchWish(text);
+    music.playChime();
+    showToast("✦ 星愿已化作流光升空");
+  };
+
+  document.getElementById("wish-send").addEventListener("click", submitWish);
+  document.getElementById("wish-cancel").addEventListener("click", () => wishModal.classList.remove("open"));
+  wishInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitWish();
+  });
+
+  // 烟花按钮
+  document.getElementById("btn-firework").addEventListener("click", () => {
+    engine.launchFirework(4);
+    music.playFireworkPop();
+    showToast("✦ 星穹烟花绽放");
+  });
+
+  // 顶部工具栏 7 项功能
+  document.getElementById("tool-card").addEventListener("click", () => {
+    cardModal.classList.add("open");
+  });
+  document.getElementById("card-close").addEventListener("click", () => {
+    cardModal.classList.remove("open");
+  });
+  document.getElementById("card-apply").addEventListener("click", () => {
+    const msg = document.getElementById("card-input").value.trim();
+    cardModal.classList.remove("open");
+    if (msg) {
+      engine.launchWish(msg);
+      music.playChime();
+      showToast("祝福已点亮星穹");
+    }
+  });
+
+  // 上传拍立得照片
+  document.getElementById("tool-photo").addEventListener("click", () => {
+    photoInput.click();
+  });
+
+  const renderPhotoList = () => {
+    const uploaded = engine.getUploadedPolaroids();
+    photoListEl.innerHTML = "";
+    if (!uploaded.length) {
+      const empty = document.createElement("div");
+      empty.className = "photo-empty";
+      empty.textContent = "当前还没有上传自定义照片";
+      photoListEl.appendChild(empty);
+      return;
+    }
+    const grid = document.createElement("div");
+    grid.className = "photo-grid";
+    uploaded.forEach((item) => {
+      const slot = document.createElement("div");
+      slot.className = "photo-slot";
+      const thumb = document.createElement("img");
+      thumb.src = item.img.src;
+      thumb.alt = item.caption;
+      const delBtn = document.createElement("button");
+      delBtn.className = "photo-slot-del";
+      delBtn.title = "删除这张照片";
+      delBtn.textContent = "×";
+      delBtn.addEventListener("click", () => {
+        engine.removePolaroidImage(item.idx);
+        renderPhotoList();
+        showToast("已删除该张照片");
+      });
+      slot.appendChild(thumb);
+      slot.appendChild(delBtn);
+      grid.appendChild(slot);
+    });
+    photoListEl.appendChild(grid);
+  };
+
+  document.getElementById("tool-photo-del").addEventListener("click", () => {
+    renderPhotoList();
+    photoModal.classList.add("open");
+  });
+  document.getElementById("photo-modal-close").addEventListener("click", () => {
+    photoModal.classList.remove("open");
+  });
+  document.getElementById("photo-clear-all").addEventListener("click", () => {
+    if (!engine.getUploadedPolaroids().length) {
+      showToast("当前没有可删除的照片");
+      return;
+    }
+    engine.clearPolaroidImages();
+    renderPhotoList();
+    showToast("已清空全部已上传照片");
+  });
+  photoInput.addEventListener("change", (e) => {
+    const files = Array.from(e.target.files || []).slice(0, 6);
+    if (!files.length) return;
+    const loaded = [];
+    let done = 0;
+    files.forEach((file, idx) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          loaded[idx] = img;
+          done += 1;
+          if (done === files.length) {
+            engine.setPolaroidImages(loaded);
+            showToast(`已将 ${files.length} 张照片挂上圣诞树`);
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    photoInput.value = "";
+  });
+
+  // 八音盒音乐开关
+  const musicBtn = document.getElementById("tool-music");
+  musicBtn.addEventListener("click", () => {
+    const playing = music.toggle();
+    musicBtn.classList.toggle("active", playing);
+    showToast(playing ? "♪ 冬夜八音盒已开启" : "已静音");
+  });
+
+  // 重置 3D 视角
+  document.getElementById("tool-orbit").addEventListener("click", () => {
+    engine.resetView();
+    showToast("已回正天体视角");
+  });
+
+  // 参数微调抽屉
+  const tunerBtn = document.getElementById("tool-tune");
+  tunerBtn.addEventListener("click", () => {
+    const open = tunerPanel.classList.toggle("open");
+    tunerBtn.classList.toggle("active", open);
+  });
+  document.getElementById("tuner-close").addEventListener("click", () => {
+    tunerPanel.classList.remove("open");
+    tunerBtn.classList.remove("active");
+  });
+
+  document.getElementById("range-spin").addEventListener("input", (e) => {
+    engine.settings.spinSpeed = parseFloat(e.target.value);
+    document.getElementById("val-spin").textContent = `${engine.settings.spinSpeed.toFixed(2)}x`;
+  });
+  document.getElementById("range-glow").addEventListener("input", (e) => {
+    engine.settings.brightness = parseFloat(e.target.value);
+    document.getElementById("val-glow").textContent = `${Math.round(engine.settings.brightness * 100)}%`;
+  });
+  document.getElementById("range-snow").addEventListener("input", (e) => {
+    engine.settings.snowDensity = parseFloat(e.target.value);
+    document.getElementById("val-snow").textContent = `${Math.round(engine.settings.snowDensity * 100)}%`;
+  });
+  document.getElementById("toggle-ribbon").addEventListener("change", (e) => {
+    engine.settings.orbitRings = e.target.checked;
+  });
+
+  // 一键高清截图保存
+  document.getElementById("tool-snap").addEventListener("click", () => {
+    const url = engine.captureSnapshot();
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `noel-starlight-2026-${Date.now()}.png`;
+    a.click();
+    showToast("已保存高清星穹截图");
+  });
+
+  // 沉浸隐藏界面
+  const eyeBtn = document.getElementById("tool-eye");
+  eyeBtn.addEventListener("click", () => {
+    const immersive = document.body.classList.toggle("immersive");
+    eyeBtn.classList.toggle("active", immersive);
+    if (immersive) {
+      tunerPanel.classList.remove("open");
+      tunerBtn.classList.remove("active");
+      showToast("沉浸模式 · 再次点击眼睛图标恢复");
+    }
+  });
+
+  // 点击弹窗空白处关闭
+  [wishModal, cardModal, photoModal].forEach((m) => {
+    m.addEventListener("click", (e) => {
+      if (e.target === m) m.classList.remove("open");
+    });
+  });
+
+  // 初始化默认主题
+  applyTheme(3);
+});
+</script>
+</body>
+</html>
+
